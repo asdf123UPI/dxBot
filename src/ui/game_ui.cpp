@@ -31,7 +31,7 @@ class $modify(PlayLayer) {
 
 void Interface::addLabels(PlayLayer* pl) {
     CCLabelBMFont* lbl = CCLabelBMFont::create("", "chatFont.fnt");
-    lbl->setPosition({ CCDirector::sharedDirector()->getWinSize().width - 6.5f, 12 });
+    lbl->setPosition({ CCDirector::get()->getWinSize().width - 6.5f, 12 });
     lbl->setAnchorPoint({ 1, 0.5 });
     lbl->setID("state-label"_spr);
     lbl->setZOrder(300);
@@ -58,7 +58,7 @@ void Interface::addLabels(PlayLayer* pl) {
 }
 
 void Interface::addButtons(PlayLayer* pl) {
-    cocos2d::CCSize winSize = CCDirector::sharedDirector()->getWinSize();
+    cocos2d::CCSize winSize = CCDirector::get()->getWinSize();
 
     CCMenu* menu = CCMenu::create();
     menu->setZOrder(300);
@@ -109,7 +109,7 @@ void Interface::updateLabels() {
     if (g.state == state::none || !g.frameLabel)
         static_cast<CCLabelBMFont*>(pl->getChildByID("frame-label"_spr))->setString("");
 
-    CCLabelBMFont* label = typeinfo_cast<CCLabelBMFont*>(pl->getChildByID("state-label"_spr));
+    CCLabelBMFont* label = as_type<CCLabelBMFont*>(pl->getChildByID("state-label"_spr));
 
     if (!label) return;
 
@@ -129,7 +129,7 @@ void Interface::updateLabels() {
 
     if (g.renderer.recording && g.mod->getSavedValue<bool>("render_hide_labels")) {
         labelText = "";
-        if (CCLabelBMFont* lbl = typeinfo_cast<CCLabelBMFont*>(pl->getChildByID("frame-label"_spr)))
+        if (CCLabelBMFont* lbl = as_type<CCLabelBMFont*>(pl->getChildByID("frame-label"_spr)))
             lbl->setString("");
     }
 

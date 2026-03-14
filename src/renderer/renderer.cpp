@@ -52,7 +52,7 @@ class $modify(PlayLayer) {
 
         if (m_levelEndAnimationStarted && Mod::get()->getSavedValue<bool>("render_hide_levelcomplete")) {
             for (CCNode* node : CCArrayExt<CCNode*>(getChildren())) {
-                CCSprite* spr = typeinfo_cast<CCSprite*>(node);
+                CCSprite* spr = as_type<CCSprite*>(node);
                 if (!spr) continue;
                 if (!isSpriteFrameName(spr, "GJ_levelComplete_001.png")) continue;
                 spr->setVisible(false);
@@ -163,7 +163,7 @@ bool Renderer::shouldUseAPI() {
 bool Renderer::toggle() {
     auto& g = Global::get();
     if (Loader::get()->isModLoaded("syzzi.click_between_frames")) {
-        FLAlertLayer::create("Render", "Disable CBF in Geode to render a level.", "OK")->show();
+        geode::createQuickPopup("Render", "Disable CBF in Geode to render a level.", "OK").unwrap()->show();
         return false;
     }
 
@@ -186,24 +186,24 @@ bool Renderer::toggle() {
                 "Cancel", "Yes",
                 [](auto, bool btn2) {
                     if (btn2) {
-                        FLAlertLayer::create("Info", "Unzip the downloaded file and look for <cl>ffmpeg.exe</c> in the 'bin' folder.", "Ok")->show();
+                        geode::createQuickPopup("Info", "Unzip the downloaded file and look for <cl>ffmpeg.exe</c> in the 'bin' folder.", "Ok").unwrap()->show();
                         utils::web::openLinkInBrowser("https://www.gyan.dev/ffmpeg/builds/ffmpeg-git-essentials.7z");
                     }
                 }
-            );
+            ).unwrap()->show();
             return false;
         }
 
         g.renderer.ffmpegPath = ffmpegPath.string();
 #else
         if (!foundApi) {
-            FLAlertLayer::create("Error", "<cl>FFmpeg API</c> not found. Download it to render a level.", "Ok")->show();
+            geode::createQuickPopup("Error", "<cl>FFmpeg API</c> not found. Download it to render a level.", "Ok").unwrap()->show();
             return false;
         }
 #endif
 
         if (!PlayLayer::get()) {
-            FLAlertLayer::create("Warning", "<cl>Open a level</c> to start rendering it.", "Ok")->show();
+            geode::createQuickPopup("Warning", "<cl>Open a level</c> to start rendering it.", "Ok").unwrap()->show();
             return false;
         }
 
@@ -215,7 +215,7 @@ bool Renderer::toggle() {
             if (utils::file::createDirectoryAll(path).isOk())
                 g.renderer.start();
             else {
-                FLAlertLayer::create("Error", "There was an error getting the renders folder. ID: 11", "Ok")->show();
+                geode::createQuickPopup("Error", "There was an error getting the renders folder. ID: 11", "Ok").unwrap()->show();
                 return false;
             }
         }
@@ -309,7 +309,7 @@ void Renderer::start() {
     settings.m_colorspaceFilters = videoArgs;
 
     if (!Mod::get()->setSavedValue("first_render_", true)) {
-        FLAlertLayer::create(
+        geode::createQuickPopup(
             "Warning",
             "If you have a macro for the level, <cl>let it run</c> to allow the level to render.",
             "Ok"
@@ -341,7 +341,7 @@ void Renderer::start() {
             if (res.isErr()) {
                 Loader::get()->queueInMainThread([] {
                     // std::string err = res.unwrapErr();
-                    FLAlertLayer::create("Error", "FFmpeg API failed to initialize: ", "Ok")->show();
+                    geode::createQuickPopup("Error", "FFmpeg API failed to initialize: ", "Ok").unwrap()->show();
                 });
 
                 audioMode = AudioMode::Off;
@@ -380,7 +380,7 @@ void Renderer::start() {
                     auto res = ffmpeg.writeFrame(frame);
                     if (res.isErr()) {
                         Loader::get()->queueInMainThread([] {
-                            FLAlertLayer::create("Error", "FFmpeg API failed: ", "Ok")->show();
+                            geode::createQuickPopup("Error", "FFmpeg API failed: ", "Ok").unwrap()->show();
                         });
 
                         audioMode = AudioMode::Off;
@@ -403,7 +403,7 @@ void Renderer::start() {
             #ifdef GEODE_IS_WINDOWS
             if (process.close()) {
                 Loader::get()->queueInMainThread([] {
-                    FLAlertLayer::create("Error", "There was an error saving the render. Wrong render Args.", "Ok")->show();
+                    geode::createQuickPopup("Error", "There was an error saving the render. Wrong render Args.", "Ok").unwrap()->show();
                 });
                 return;
             }
@@ -418,7 +418,7 @@ void Renderer::start() {
         if ((SFXVolume == 0.f && musicVolume == 0.f) || audioMode == AudioMode::Off || (audioMode == AudioMode::Song && !std::filesystem::exists(songFile)) || (audioMode == AudioMode::Record && !std::filesystem::exists("fmodoutput.wav"))) {
             if (audioMode != AudioMode::Off) {
                 Loader::get()->queueInMainThread([] {
-                    FLAlertLayer::create("Error", "Song File not found.", "Ok")->show();
+                    geode::createQuickPopup("Error", "Song File not found.", "Ok").unwrap()->show();
                 });
 
                 std::this_thread::sleep_for(std::chrono::milliseconds(100));
@@ -444,7 +444,7 @@ void Renderer::start() {
             log::debug("XD");
             if (res.isErr()) {
                 Loader::get()->queueInMainThread([] {
-                    FLAlertLayer::create("Error", "FFmpeg failed to add audio: ", "Ok")->show();
+                    geode::createQuickPopup("Error", "FFmpeg failed to add audio: ", "Ok").unwrap()->show();
                 });
                 return;
             }
@@ -481,7 +481,7 @@ void Renderer::start() {
                 process = subprocess::Popen(command);  // Fix ffmpeg not reading it
                 if (process.close()) {
                     Loader::get()->queueInMainThread([] {
-                        FLAlertLayer::create("Error", "There was an error adding the song. ID: 140", "Ok")->show();
+                        geode::createQuickPopup("Error", "There was an error adding the song. ID: 140", "Ok").unwrap()->show();
                     });
                     return;
                 }
@@ -527,7 +527,7 @@ void Renderer::start() {
                 auto process = subprocess::Popen(command);
                 if (process.close()) {
                     Loader::get()->queueInMainThread([] {
-                        FLAlertLayer::create("Error", "There was an error adding the song. Wrong Audio Args.", "Ok")->show();
+                        geode::createQuickPopup("Error", "There was an error adding the song. Wrong Audio Args.", "Ok").unwrap()->show();
                     });
                     return;
                 }
@@ -573,7 +573,7 @@ void Renderer::stop(int frame) {
 
         if (pl->m_isPaused && audioMode == AudioMode::Record) {
             if (PauseLayer* layer = Global::getPauseLayer()) {
-                CCScene* scene = CCDirector::sharedDirector()->getRunningScene();
+                CCScene* scene = CCDirector::get()->getRunningScene();
                 if (RecordLayer* xdbot = scene->getChildByType<RecordLayer>(0))
                     xdbot->onClose(nullptr);
                 
@@ -610,7 +610,7 @@ void Renderer::changeRes(bool og) {
 
     if (res == CCSize(0, 0) && !og) return changeRes(true);
        
-    CCDirector::sharedDirector()->m_obWinSizeInPoints = res;
+    CCDirector::get()->m_obWinSizeInPoints = res;
     view->setDesignResolutionSize(res.width, res.height, ResolutionPolicy::kResolutionExactFit);
     view->m_fScaleX = scaleX;
     view->m_fScaleY = scaleY;
@@ -672,7 +672,7 @@ void MyRenderTexture::begin() {
 }
 
 void MyRenderTexture::capture(std::mutex& lock, std::vector<uint8_t>& data, volatile bool& hasData) {
-    CCDirector* director = CCDirector::sharedDirector();
+    CCDirector* director = CCDirector::get();
     PlayLayer* pl = PlayLayer::get();
 
     if (Global::get().renderer.usingApi) {

@@ -90,7 +90,7 @@ private:
         onClose(nullptr);
 
         Loader::get()->queueInMainThread([] {
-            CCScene* scene = CCDirector::sharedDirector()->getRunningScene();
+            CCScene* scene = CCDirector::get()->getRunningScene();
             if (RecordLayer* layer = scene->getChildByType<RecordLayer>(0))
                 layer->onClose(nullptr);
             RecordLayer::openMenu(true);

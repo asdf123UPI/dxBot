@@ -16,7 +16,7 @@ private:
 
         setTitle("Save Macro");
 
-        cocos2d::CCPoint offset = (CCDirector::sharedDirector()->getWinSize() - m_mainLayer->getContentSize()) / 2;
+        cocos2d::CCPoint offset = (CCDirector::get()->getWinSize() - m_mainLayer->getContentSize()) / 2;
         m_mainLayer->setPosition(m_mainLayer->getPosition() - offset);
         m_closeBtn->setPosition(m_closeBtn->getPosition() + offset);
         m_bgSprite->setPosition(m_bgSprite->getPosition() + offset);

@@ -43,7 +43,7 @@ protected:
         CCSprite* sprite = CCSprite::createWithSpriteFrameName("GJ_playBtn2_001.png");
         sprite->setScale(0.325f);
         CCMenuItemSpriteExtra* btn = CCMenuItemSpriteExtra::create(
-            sprite, this, menu_selector(MyButtonSettingNodeV3::onButton)
+            sprite, this, selectMenuHandler(MyButtonSettingNodeV3::onButton)
         );
         getButtonMenu()->addChildAtPosition(btn, Anchor::Center);
         getButtonMenu()->updateLayout();
@@ -58,8 +58,8 @@ protected:
     }
 
     void onButton(CCObject*) {
-        CCArray* children = CCDirector::sharedDirector()->getRunningScene()->getChildren();
-        if (FLAlertLayer* layer = typeinfo_cast<FLAlertLayer*>(children->lastObject()))
+        CCArray* children = CCDirector::get()->getRunningScene()->getChildren();
+        if (FLAlertLayer* layer = as_type<FLAlertLayer*>(children->lastObject()))
             layer->keyBackClicked();
 
         RecordLayer::openMenu();

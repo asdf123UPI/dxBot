@@ -10,7 +10,7 @@ class $modify(SliderTouchLogic) {
     }
 };
 
-void RenderSettingsLayer::textChanged(CCTextInputNode* node) {
+void RenderSettingsLayer::textChanged(TextInputNode* node) {
 
     if (secondsInput->getString() != "" && node == secondsInput) {
         std::string value = secondsInput->getString();
@@ -64,7 +64,7 @@ void RenderSettingsLayer::onDefaults(CCObject*) {
             g.mod->setSavedValue("render_hide_endscreen", false);
             g.mod->setSavedValue("render_hide_levelcomplete", false);
 
-	        CCArray* children = CCDirector::sharedDirector()->getRunningScene()->getChildren();
+	        CCArray* children = CCDirector::get()->getRunningScene()->getChildren();
             CCObject* child;
             CCARRAY_FOREACH(children, child) {
                 if (RecordLayer* layer = typeinfo_cast<RecordLayer*>(child)) {
@@ -87,7 +87,7 @@ bool RenderSettingsLayer::setup() {
 
     bool usingApi = Renderer::shouldUseAPI();
 
-    cocos2d::CCPoint offset = (CCDirector::sharedDirector()->getWinSize() - m_mainLayer->getContentSize()) / 2;
+    cocos2d::CCPoint offset = (CCDirector::get()->getWinSize() - m_mainLayer->getContentSize()) / 2;
     m_mainLayer->setPosition(m_mainLayer->getPosition() - offset);
     m_closeBtn->setPosition(m_closeBtn->getPosition() + offset);
     m_bgSprite->setPosition(m_bgSprite->getPosition() + offset);
@@ -100,7 +100,7 @@ bool RenderSettingsLayer::setup() {
     if (mod->getSavedValue<std::string>("render_seconds_after") == "")
         mod->setSavedValue("render_seconds_after", std::to_string(0));
 
-    cocos2d::CCSize center = cocos2d::CCDirector::sharedDirector()->getWinSize() / 2;
+    cocos2d::CCSize center = cocos2d::CCDirector::get()->getWinSize() / 2;
 
     CCMenu* menu = CCMenu::create();
     m_mainLayer->addChild(menu);
@@ -126,7 +126,7 @@ bool RenderSettingsLayer::setup() {
 
     if (usingApi) lbl->setOpacity(90);
 
-    argsInput = CCTextInputNode::create(150, 30, "args", "chatFont.fnt");
+    argsInput = TextInputNode::create(150, 30, "args", "chatFont.fnt");
     argsInput->m_textField->setAnchorPoint({ 0.5f, 0.5f });
     argsInput->ignoreAnchorPointForPosition(true);
     argsInput->m_placeholderLabel->setAnchorPoint({ 0.5f, 0.5f });
@@ -162,7 +162,7 @@ bool RenderSettingsLayer::setup() {
     
     if (usingApi) lbl->setOpacity(90);
 
-    audioArgsInput = CCTextInputNode::create(150, 30, "audio args", "chatFont.fnt");
+    audioArgsInput = TextInputNode::create(150, 30, "audio args", "chatFont.fnt");
     audioArgsInput->m_textField->setAnchorPoint({ 0.5f, 0.5f });
     audioArgsInput->ignoreAnchorPointForPosition(true);
     audioArgsInput->m_placeholderLabel->setAnchorPoint({ 0.5f, 0.5f });
@@ -196,7 +196,7 @@ bool RenderSettingsLayer::setup() {
     bg->setContentSize({ 395, 55 });
     menu->addChild(bg);
 
-    videoArgsInput = CCTextInputNode::create(150, 30, "video args", "chatFont.fnt");
+    videoArgsInput = TextInputNode::create(150, 30, "video args", "chatFont.fnt");
     videoArgsInput->m_textField->setAnchorPoint({ 0.5f, 0.5f });
     videoArgsInput->ignoreAnchorPointForPosition(true);
     videoArgsInput->m_placeholderLabel->setAnchorPoint({ 0.5f, 0.5f });
@@ -226,7 +226,7 @@ bool RenderSettingsLayer::setup() {
     lbl->setScale(0.325);
     menu->addChild(lbl);
 
-    secondsInput = CCTextInputNode::create(150, 30, "sec", "chatFont.fnt");
+    secondsInput = TextInputNode::create(150, 30, "sec", "chatFont.fnt");
     secondsInput->m_textField->setAnchorPoint({ 0.5f, 0.5f });
     secondsInput->ignoreAnchorPointForPosition(true);
     secondsInput->m_placeholderLabel->setAnchorPoint({ 0.5f, 0.5f });
@@ -261,7 +261,7 @@ bool RenderSettingsLayer::setup() {
     onlySongToggle = CCMenuItemToggler::create(
         CCSprite::createWithSpriteFrameName("GJ_checkOff_001.png"),
         CCSprite::createWithSpriteFrameName("GJ_checkOn_001.png"),
-        this, menu_selector(RecordLayer::toggleSetting));
+        this, selectMenuHandler(RecordLayer::toggleSetting));
     onlySongToggle->setPosition(ccp(0, -32));
     onlySongToggle->setScale(0.555);
     if (!usingApi) onlySongToggle->toggle(mod->getSavedValue<bool>("render_only_song"));
@@ -280,7 +280,7 @@ bool RenderSettingsLayer::setup() {
     recordAudioToggle = CCMenuItemToggler::create(
         CCSprite::createWithSpriteFrameName("GJ_checkOff_001.png"),
         CCSprite::createWithSpriteFrameName("GJ_checkOn_001.png"),
-        this, menu_selector(RecordLayer::toggleSetting));
+        this, selectMenuHandler(RecordLayer::toggleSetting));
     recordAudioToggle->setPosition(ccp(0, -58));
     recordAudioToggle->setScale(0.555);
     if (!usingApi) recordAudioToggle->toggle(mod->getSavedValue<bool>("render_record_audio"));
@@ -307,7 +307,7 @@ bool RenderSettingsLayer::setup() {
     CCMenuItemToggler* toggle = CCMenuItemToggler::create(
         CCSprite::createWithSpriteFrameName("GJ_checkOff_001.png"),
         CCSprite::createWithSpriteFrameName("GJ_checkOn_001.png"),
-        this, menu_selector(RecordLayer::toggleSetting));
+        this, selectMenuHandler(RecordLayer::toggleSetting));
     toggle->setPosition(ccp(130, -32));
     toggle->setScale(0.555);
     if (!usingApi) toggle->toggle(mod->getSavedValue<bool>("render_fade_in"));
@@ -357,7 +357,7 @@ bool RenderSettingsLayer::setup() {
     toggle = CCMenuItemToggler::create(
         CCSprite::createWithSpriteFrameName("GJ_checkOff_001.png"),
         CCSprite::createWithSpriteFrameName("GJ_checkOn_001.png"),
-        this, menu_selector(RecordLayer::toggleSetting));
+        this, selectMenuHandler(RecordLayer::toggleSetting));
     toggle->setPosition(ccp(130, -58));
     toggle->setScale(0.555);
     if (!usingApi) toggle->toggle(mod->getSavedValue<bool>("render_fade_out"));
@@ -380,7 +380,7 @@ bool RenderSettingsLayer::setup() {
     toggle = CCMenuItemToggler::create(
         CCSprite::createWithSpriteFrameName("GJ_checkOff_001.png"),
         CCSprite::createWithSpriteFrameName("GJ_checkOn_001.png"),
-        this, menu_selector(RecordLayer::toggleSetting));
+        this, selectMenuHandler(RecordLayer::toggleSetting));
     toggle->setPosition(ccp(0, -83));
     toggle->setScale(0.555);
     toggle->toggle(mod->getSavedValue<bool>("render_hide_endscreen"));
@@ -397,7 +397,7 @@ bool RenderSettingsLayer::setup() {
     toggle = CCMenuItemToggler::create(
         CCSprite::createWithSpriteFrameName("GJ_checkOff_001.png"),
         CCSprite::createWithSpriteFrameName("GJ_checkOn_001.png"),
-        this, menu_selector(RecordLayer::toggleSetting));
+        this, selectMenuHandler(RecordLayer::toggleSetting));
     toggle->setPosition(ccp(0, -108));
     toggle->setScale(0.555);
     toggle->toggle(mod->getSavedValue<bool>("render_hide_levelcomplete"));
@@ -413,7 +413,7 @@ bool RenderSettingsLayer::setup() {
 
     sfxSlider = Slider::create(
 		this,
-		menu_selector(RenderSettingsLayer::onSlider),
+		selectMenuHandler(RenderSettingsLayer::onSlider),
 		1.f
 	);
 	sfxSlider->setPosition({188, 24});
@@ -431,7 +431,7 @@ bool RenderSettingsLayer::setup() {
 
     musicSlider = Slider::create(
 		this,
-		menu_selector(RenderSettingsLayer::onSlider),
+		selectMenuHandler(RenderSettingsLayer::onSlider),
 		1.f
 	);
 	musicSlider->setPosition({188, 69});
@@ -442,26 +442,26 @@ bool RenderSettingsLayer::setup() {
 
     ButtonSprite* spr = ButtonSprite::create("Ok");
     spr->setScale(0.875);
-    CCMenuItemSpriteExtra* btn = CCMenuItemSpriteExtra::create(spr, this, menu_selector(RenderSettingsLayer::close));
+    CCMenuItemSpriteExtra* btn = CCMenuItemSpriteExtra::create(spr, this, selectMenuHandler(RenderSettingsLayer::close));
     btn->setPosition(ccp(67, -100));
     menu->addChild(btn);
 
     spr = ButtonSprite::create("Restore Defaults");
     spr->setScale(0.375f);
-    btn = CCMenuItemSpriteExtra::create(spr, this, menu_selector(RenderSettingsLayer::onDefaults));
+    btn = CCMenuItemSpriteExtra::create(spr, this, selectMenuHandler(RenderSettingsLayer::onDefaults));
     btn->setPosition({211, -123});
     menu->addChild(btn);
 
     CCSprite* spr2 = CCSprite::createWithSpriteFrameName("GJ_infoIcon_001.png");
     spr2->setScale(0.33f);
-    btn = CCMenuItemSpriteExtra::create(spr2, this, menu_selector(RenderSettingsLayer::showInfoPopup));
+    btn = CCMenuItemSpriteExtra::create(spr2, this, selectMenuHandler(RenderSettingsLayer::showInfoPopup));
     btn->setPosition({13, -22});
     btn->setTag(1);
     menu->addChild(btn);
 
     spr2 = CCSprite::createWithSpriteFrameName("GJ_infoIcon_001.png");
     spr2->setScale(0.33f);
-    btn = CCMenuItemSpriteExtra::create(spr2, this, menu_selector(RenderSettingsLayer::showInfoPopup));
+    btn = CCMenuItemSpriteExtra::create(spr2, this, selectMenuHandler(RenderSettingsLayer::showInfoPopup));
     btn->setPosition({13, -48});
     btn->setTag(0);
     menu->addChild(btn);

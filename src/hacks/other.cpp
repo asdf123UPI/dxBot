@@ -177,7 +177,7 @@ class $modify(EndLevelLayer) {
         auto& g = Global::get();
 
         if (g.mod->getSettingValue<bool>("endscreen_button")) {
-			cocos2d::CCSize winSize = CCDirector::sharedDirector()->getWinSize();
+			cocos2d::CCSize winSize = CCDirector::get()->getWinSize();
 
 			CCSprite* sprite = CCSprite::createWithSpriteFrameName("GJ_playBtn2_001.png");
 			sprite->setScale(0.350f);
@@ -185,7 +185,7 @@ class $modify(EndLevelLayer) {
         	CCMenuItemSpriteExtra* btn = CCMenuItemSpriteExtra::create(
                 sprite,
 			    this,
-			    menu_selector(RecordLayer::openMenu2)
+			    selectMenuHandler(RecordLayer::openMenu2)
             );
 			btn->setPosition({160, -99});
 
@@ -278,7 +278,7 @@ class $modify(GameLevelOptionsLayer) {
         CCMenuItemSpriteExtra* btn = CCMenuItemSpriteExtra::create(
             sprite,
 		    ret,
-		    menu_selector(RecordLayer::openMenu2)
+		    selectMenuHandler(RecordLayer::openMenu2)
         );
 		btn->setPosition({-174, -114});
 

@@ -31,7 +31,7 @@ private:
 		lbl->setScale(0.35f);
 		m_mainLayer->addChild(lbl);
 
-        CCMenuItemToggler* toggle = CCMenuItemToggler::create(spriteOff, spriteOn, this, menu_selector(TrajectorySettingsLayer::onToggle));
+        CCMenuItemToggler* toggle = CCMenuItemToggler::create(spriteOff, spriteOn, this, selectMenuHandler(TrajectorySettingsLayer::onToggle));
 		toggle->setPosition({m_size.width - 68, 56});
 		toggle->setScale(0.5f);
 		toggle->toggle(Mod::get()->getSavedValue<bool>("macro_trajectory_both_sides"));
@@ -67,7 +67,7 @@ private:
 		CCMenuItemSpriteExtra* colorButton = CCMenuItemSpriteExtra::create(
 			color1,
 			this,
-			menu_selector(TrajectorySettingsLayer::openColorPicker)
+			selectMenuHandler(TrajectorySettingsLayer::openColorPicker)
 		);
 		colorButton->setPosition({68, 109});
 		colorButton->setTag(1);
@@ -80,20 +80,20 @@ private:
 		colorButton = CCMenuItemSpriteExtra::create(
 			color2,
 			this,
-			menu_selector(TrajectorySettingsLayer::openColorPicker)
+			selectMenuHandler(TrajectorySettingsLayer::openColorPicker)
 		);
 		colorButton->setPosition({m_size.width - 68, 109});
 		m_buttonMenu->addChild(colorButton);
 
 		ButtonSprite* btnSpr = ButtonSprite::create("Ok");
 		btnSpr->setScale(0.73f);
-		CCMenuItemSpriteExtra* btn = CCMenuItemSpriteExtra::create(btnSpr, this, menu_selector(TrajectorySettingsLayer::onClose));
+		CCMenuItemSpriteExtra* btn = CCMenuItemSpriteExtra::create(btnSpr, this, selectMenuHandler(TrajectorySettingsLayer::onClose));
 		btn->setPosition({m_size.width / 2, 23});
 		m_buttonMenu->addChild(btn);
 
 		btnSpr = ButtonSprite::create("Restore");
 		btnSpr->setScale(0.3f);
-		btn = CCMenuItemSpriteExtra::create(btnSpr, this, menu_selector(TrajectorySettingsLayer::onRestore));
+		btn = CCMenuItemSpriteExtra::create(btnSpr, this, selectMenuHandler(TrajectorySettingsLayer::onRestore));
 		btn->setPosition({223, 14});
 		m_buttonMenu->addChild(btn);
 
@@ -134,7 +134,7 @@ private:
 		Mod::get()->setSavedValue("trajectory_color2", ShowTrajectory::ccc3BFromccc4F(t.color2));
 	}
 
-	void textChanged(CCTextInputNode*) override {
+	void textChanged(TextInputNode*) override {
 		std::string str = input->getString();
 		int length = geode::utils::numFromString<int>(str).unwrapOr(0);
 

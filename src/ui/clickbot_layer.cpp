@@ -23,7 +23,7 @@ bool ClickbotLayer::setup() {
 	setTitle("ClickBot");
 	m_title->setPositionY(m_title->getPositionY() + 5);
 	
-	cocos2d::CCPoint offset = (CCDirector::sharedDirector()->getWinSize() - m_mainLayer->getContentSize()) / 2;
+	cocos2d::CCPoint offset = (CCDirector::get()->getWinSize() - m_mainLayer->getContentSize()) / 2;
     m_mainLayer->setPosition(m_mainLayer->getPosition() - offset);
     m_closeBtn->setPosition(m_closeBtn->getPosition() + offset);
     m_bgSprite->setPosition(m_bgSprite->getPosition() + offset);
@@ -69,7 +69,7 @@ bool ClickbotLayer::setup() {
 	CCSprite* spr = CCSprite::createWithSpriteFrameName("GJ_optionsBtn_001.png");
 	spr->setScale(0.375f);
 
-	CCMenuItemSpriteExtra* btn = CCMenuItemSpriteExtra::create(spr, this, menu_selector(ClickbotLayer::openClickSettings));
+	CCMenuItemSpriteExtra* btn = CCMenuItemSpriteExtra::create(spr, this, selectMenuHandler(ClickbotLayer::openClickSettings));
 	btn->setPosition(ccp(-94, 35));
 	btn->setID("hold_click");
 	menu->addChild(btn);
@@ -94,7 +94,7 @@ bool ClickbotLayer::setup() {
 	menu->addChild(lbl);
 	labels.push_back(lbl);
 
-	btn = CCMenuItemSpriteExtra::create(spr, this, menu_selector(ClickbotLayer::openClickSettings));
+	btn = CCMenuItemSpriteExtra::create(spr, this, selectMenuHandler(ClickbotLayer::openClickSettings));
 	btn->setPosition(ccp(27, 35));
 	btn->setID("release_click");
 	menu->addChild(btn);
@@ -119,7 +119,7 @@ bool ClickbotLayer::setup() {
 	menu->addChild(lbl);
 	labels.push_back(lbl);
 
-	btn = CCMenuItemSpriteExtra::create(spr, this, menu_selector(ClickbotLayer::openClickSettings));
+	btn = CCMenuItemSpriteExtra::create(spr, this, selectMenuHandler(ClickbotLayer::openClickSettings));
 	btn->setPosition(ccp(-94, -22));
 	btn->setID("hold_left");
 	menu->addChild(btn);
@@ -144,7 +144,7 @@ bool ClickbotLayer::setup() {
 	menu->addChild(lbl);
 	labels.push_back(lbl);
 
-	btn = CCMenuItemSpriteExtra::create(spr, this, menu_selector(ClickbotLayer::openClickSettings));
+	btn = CCMenuItemSpriteExtra::create(spr, this, selectMenuHandler(ClickbotLayer::openClickSettings));
 	btn->setPosition(ccp(27, -22));
 	btn->setID("release_left");
 	menu->addChild(btn);
@@ -169,7 +169,7 @@ bool ClickbotLayer::setup() {
 	menu->addChild(lbl);
 	labels.push_back(lbl);
 
-	btn = CCMenuItemSpriteExtra::create(spr, this, menu_selector(ClickbotLayer::openClickSettings));
+	btn = CCMenuItemSpriteExtra::create(spr, this, selectMenuHandler(ClickbotLayer::openClickSettings));
 	btn->setPosition(ccp(-94, -79));
 	btn->setID("hold_right");
 	menu->addChild(btn);
@@ -194,7 +194,7 @@ bool ClickbotLayer::setup() {
 	menu->addChild(lbl);
 	labels.push_back(lbl);
 
-	btn = CCMenuItemSpriteExtra::create(spr, this, menu_selector(ClickbotLayer::openClickSettings));
+	btn = CCMenuItemSpriteExtra::create(spr, this, selectMenuHandler(ClickbotLayer::openClickSettings));
 	btn->setPosition(ccp(27, -79));
 	btn->setID("release_right");
 	menu->addChild(btn);
@@ -216,7 +216,7 @@ bool ClickbotLayer::setup() {
 
 	volumeSlider = Slider::create(
 		this,
-		menu_selector(ClickbotLayer::updateVolume),
+		selectMenuHandler(ClickbotLayer::updateVolume),
 		0.8f
 	);
 	volumeSlider->setPosition(ccp(128, 49));
@@ -234,7 +234,7 @@ bool ClickbotLayer::setup() {
 
 	pitchSlider = Slider::create(
 		this,
-		menu_selector(ClickbotLayer::updatePitch),
+		selectMenuHandler(ClickbotLayer::updatePitch),
 		0.8f
 	);
 	pitchSlider->setPosition(ccp(128, 7));
@@ -254,7 +254,7 @@ bool ClickbotLayer::setup() {
 	CCSprite* spriteOn = CCSprite::createWithSpriteFrameName("GJ_checkOn_001.png");
 	CCSprite* spriteOff = CCSprite::createWithSpriteFrameName("GJ_checkOff_001.png");
 
-	CCMenuItemToggler* toggle = CCMenuItemToggler::create(spriteOff, spriteOn, this, menu_selector(RecordLayer::toggleSetting));
+	CCMenuItemToggler* toggle = CCMenuItemToggler::create(spriteOff, spriteOn, this, selectMenuHandler(RecordLayer::toggleSetting));
 	toggle->setScale(0.55f);
 	toggle->setPosition(ccp(73, -40));
 	toggle->toggle(Mod::get()->getSavedValue<bool>("clickbot_playing_only"));
@@ -267,7 +267,7 @@ bool ClickbotLayer::setup() {
 	lbl->setScale(0.3f);
 	menu->addChild(lbl);
 
-	toggle = CCMenuItemToggler::create(spriteOff, spriteOn, this, menu_selector(RecordLayer::toggleSetting));
+	toggle = CCMenuItemToggler::create(spriteOff, spriteOn, this, selectMenuHandler(RecordLayer::toggleSetting));
 	toggle->setScale(0.55f);
 	toggle->setPosition(ccp(73, -70));
 	toggle->toggle(Mod::get()->getSavedValue<bool>("clickbot_holding_only"));
@@ -287,7 +287,7 @@ bool ClickbotLayer::setup() {
 
 ClickSettingsLayer* ClickSettingsLayer::create(std::string button, geode::Popup<>* layer) {
 	ClickSettingsLayer* ret = new ClickSettingsLayer();
-	if (ret->initAnchored(250, 173, button, layer, Utils::getTexture().c_str())) {
+	if (ret->init(250, 173, button, layer)) {
 		ret->autorelease();
 		return ret;
 	}
@@ -297,7 +297,7 @@ ClickSettingsLayer* ClickSettingsLayer::create(std::string button, geode::Popup<
 }
 
 bool ClickSettingsLayer::setup(std::string button, geode::Popup<>* layer) {
-	cocos2d::CCPoint offset = (CCDirector::sharedDirector()->getWinSize() - m_mainLayer->getContentSize()) / 2;
+	cocos2d::CCPoint offset = (CCDirector::get()->getWinSize() - m_mainLayer->getContentSize()) / 2;
     m_mainLayer->setPosition(m_mainLayer->getPosition() - offset);
     m_closeBtn->setPosition(m_closeBtn->getPosition() + offset);
     m_bgSprite->setPosition(m_bgSprite->getPosition() + offset);
@@ -333,13 +333,13 @@ bool ClickSettingsLayer::setup(std::string button, geode::Popup<>* layer) {
 	ButtonSprite* spr = ButtonSprite::create("Select");
 	spr->setScale(0.6f);
 
-	CCMenuItemSpriteExtra* btn = CCMenuItemSpriteExtra::create(spr, this, menu_selector(ClickSettingsLayer::onSelectFile));
+	CCMenuItemSpriteExtra* btn = CCMenuItemSpriteExtra::create(spr, this, selectMenuHandler(ClickSettingsLayer::onSelectFile));
 	btn->setPosition(ccp(77, 52));
 	menu->addChild(btn);
 
 	volumeSlider = Slider::create(
 		this,
-		menu_selector(ClickSettingsLayer::updateVolume),
+		selectMenuHandler(ClickSettingsLayer::updateVolume),
 		0.8f
 	);
 	volumeSlider->setPosition(ccp(-42, 7));
@@ -355,7 +355,7 @@ bool ClickSettingsLayer::setup(std::string button, geode::Popup<>* layer) {
 
 	pitchSlider = Slider::create(
 		this,
-		menu_selector(ClickSettingsLayer::updatePitch),
+		selectMenuHandler(ClickSettingsLayer::updatePitch),
 		0.8f
 	);
 	pitchSlider->setPosition(ccp(-42, -40));
@@ -375,7 +375,7 @@ bool ClickSettingsLayer::setup(std::string button, geode::Popup<>* layer) {
 	CCSprite* spriteOn = CCSprite::createWithSpriteFrameName("GJ_checkOn_001.png");
 	CCSprite* spriteOff = CCSprite::createWithSpriteFrameName("GJ_checkOff_001.png");
 
-	disableToggle = CCMenuItemToggler::create(spriteOff, spriteOn, this, menu_selector(ClickSettingsLayer::onDisable));
+	disableToggle = CCMenuItemToggler::create(spriteOff, spriteOn, this, selectMenuHandler(ClickSettingsLayer::onDisable));
 	disableToggle->setScale(0.7f);
 	disableToggle->setPosition(ccp(76, -9));
 	disableToggle->toggle(settings.disabled);
@@ -388,7 +388,7 @@ bool ClickSettingsLayer::setup(std::string button, geode::Popup<>* layer) {
 
 	spr = ButtonSprite::create("Restore");
 	spr->setScale(0.425f);
-	btn = CCMenuItemSpriteExtra::create(spr, this, menu_selector(ClickSettingsLayer::onRestore));
+	btn = CCMenuItemSpriteExtra::create(spr, this, selectMenuHandler(ClickSettingsLayer::onRestore));
 	btn->setPosition({89, -69});
 	menu->addChild(btn);
 

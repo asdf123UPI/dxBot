@@ -13,7 +13,7 @@ private:
 
 	STATIC_CREATE(AutoSaveLayer, 250, 190)
 
-	void textChanged(CCTextInputNode*) override {
+	void textChanged(TextInputNode*) override {
 		std::string str = intervalInput->getString();
 		float mins = geode::utils::numFromString<float>(str).unwrapOr(0.f);
 
@@ -69,7 +69,7 @@ private:
 			CCSprite::createWithSpriteFrameName("GJ_checkOff_001.png"),
 			CCSprite::createWithSpriteFrameName("GJ_checkOn_001.png"),
 			this,
-			menu_selector(AutoSaveLayer::onToggle)
+			selectMenuHandler(AutoSaveLayer::onToggle)
 		);
 		intervalToggle->setPosition({35, 130});
 		intervalToggle->setScale(0.6f);
@@ -80,7 +80,7 @@ private:
 			CCSprite::createWithSpriteFrameName("GJ_checkOff_001.png"),
 			CCSprite::createWithSpriteFrameName("GJ_checkOn_001.png"),
 			this,
-			menu_selector(AutoSaveLayer::onToggle)
+			selectMenuHandler(AutoSaveLayer::onToggle)
 		);
 		checkpointToggle->setPosition({35, 94});
 		checkpointToggle->setScale(0.6f);
@@ -91,7 +91,7 @@ private:
 			CCSprite::createWithSpriteFrameName("GJ_checkOff_001.png"),
 			CCSprite::createWithSpriteFrameName("GJ_checkOn_001.png"),
 			this,
-			menu_selector(AutoSaveLayer::onToggle)
+			selectMenuHandler(AutoSaveLayer::onToggle)
 		);
 		levelEndToggle->setPosition({35, 57});
 		levelEndToggle->setScale(0.6f);
@@ -100,7 +100,7 @@ private:
 
 		ButtonSprite* btnSpr = ButtonSprite::create("Ok");
 		btnSpr->setScale(0.7f);
-		CCMenuItemSpriteExtra* btn = CCMenuItemSpriteExtra::create(btnSpr, this, menu_selector(AutoSaveLayer::onClose));
+		CCMenuItemSpriteExtra* btn = CCMenuItemSpriteExtra::create(btnSpr, this, selectMenuHandler(AutoSaveLayer::onClose));
 		btn->setPosition({m_size.width / 2, 24});
 		m_buttonMenu->addChild(btn);
 
