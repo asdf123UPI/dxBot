@@ -23,7 +23,7 @@ private:
         onClose(nullptr);
     }
 
-    void textChanged(CCTextInputNode* input) override;
+    void textChanged(TextInputNode* input) override;
 
     ~MacroEditLayer() override;
     

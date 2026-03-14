@@ -12,10 +12,10 @@ public:
 	TextInput* fadeOutInput = nullptr;
 	TextInput* extensionInput = nullptr;
 
-	CCTextInputNode* argsInput = nullptr;
-	CCTextInputNode* audioArgsInput = nullptr;
-	CCTextInputNode* secondsInput = nullptr;
-	CCTextInputNode* videoArgsInput = nullptr;
+	TextInputNode* argsInput = nullptr;
+	TextInputNode* audioArgsInput = nullptr;
+	TextInputNode* secondsInput = nullptr;
+	TextInputNode* videoArgsInput = nullptr;
 
 	CCMenuItemToggler* onlySongToggle = nullptr;
 	CCMenuItemToggler* recordAudioToggle = nullptr;
@@ -38,7 +38,7 @@ public:
 		keyBackClicked();
 	}
 
-	void textChanged(CCTextInputNode* node) override;
+	void textChanged(TextInputNode* node) override;
 
 	void onSlider(CCObject*);
 

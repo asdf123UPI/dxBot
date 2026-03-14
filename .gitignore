@@ -1,69 +1,42 @@
-src2/
-build/
-build-android32/
-build-android64/
-
-test.txt
-test.cpp
-
-# Prerequisites
-*.d
-
-# Compiled Object files
-*.slo
-*.lo
+```
+# Compiled and build artifacts
 *.o
 *.obj
-
-# Precompiled Headers
-*.gch
-*.pch
-
-# Compiled Dynamic libraries
-*.so
-*.dylib
-*.dll
-
-# Fortran module files
-*.mod
-*.smod
-
-# Compiled Static libraries
-*.lai
-*.la
-*.a
-*.lib
-
-# Executables
 *.exe
+*.dll
+*.so
+*.a
 *.out
-*.app
 
-# Macos be like
-**/.DS_Store
+# Dependencies
+node_modules/
+venv/
+.venv/
+__pycache__/
+.mypy_cache/
+.pytest_cache/
+target/
+.gradle/
 
-# Cache files for Sublime Text
-*.tmlanguage.cache
-*.tmPreferences.cache
-*.stTheme.cache
+# Logs and temp files
+*.log
+*.tmp
+*.swp
 
-# Ignore build folders
-**/build
-# Ignore platform specific build folders
-build-*/
+# Environment
+.env
+.env.local
+*.env.*
 
-# Workspace files are user-specific
-*.sublime-workspace
-
-# ILY vscode
-**/.vscode
+# Editors
+.vscode/
 .idea/
 
-# clangd
-.cache/
+# Build directories
+build/
+dist/
 
-# Visual Studio
-.vs/
-
-# CLion
-/cmake-build-*/
+# OS specific
+.DS_Store
+Thumbs.db
+```

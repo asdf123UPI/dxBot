@@ -8,7 +8,7 @@ public:
 
     static MacroInfoLayer* create() {
         MacroInfoLayer* ret = new MacroInfoLayer();
-        if (ret->initAnchored(417, 268, "square01_001.png", CCRectZero)) {
+        if (ret->init(417, 268)) {
             ret->autorelease();
             return ret;
         }

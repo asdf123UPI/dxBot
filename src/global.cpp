@@ -1,7 +1,7 @@
 #include "ui/record_layer.hpp"
 #include "ui/game_ui.hpp"
 
-#include <Geode/modify/CCTextInputNode.hpp>
+#include <Geode/modify/TextInputNode.hpp>
 
 #ifdef GEODE_IS_WINDOWS
 #include <geode.custom-keybinds/include/Keybinds.hpp>
@@ -9,12 +9,12 @@
 
 #include <random>
 
-class $modify(CCTextInputNode) {
+class $modify(TextInputNode) {
 
     bool ccTouchBegan(cocos2d::CCTouch * v1, cocos2d::CCEvent * v2) {
         if (this->getID() == "disabled-input"_spr) return false;
 
-        return CCTextInputNode::ccTouchBegan(v1, v2);
+        return TextInputNode::ccTouchBegan(v1, v2);
     }
 };
 
@@ -129,7 +129,7 @@ bool Global::hasIncompatibleMods() {
     for (const std::string name : modsToDisable)
       incompatString += fmt::format("<cr>{}</c>{}", name, (name != modsToDisable.back() ? ", " : ""));
 
-    FLAlertLayer::create("Warning", "The following mods are incompatible: \n" + incompatString, "Ok")->show();
+    geode::createQuickPopup("Warning", "The following mods are incompatible: \n" + incompatString, "Ok").unwrap()->show();
 
   } else if (!settingsToDisable.empty()) {
     std::string incompatString = "";
@@ -137,7 +137,7 @@ bool Global::hasIncompatibleMods() {
     for (const std::string name : settingsToDisable)
       incompatString += fmt::format("<cr>{}</c>{}", name, (name != settingsToDisable.back() ? ", " : ""));
 
-    FLAlertLayer::create("Warning", "The following mod settings are incompatible: \n" + incompatString, "Ok")->show();
+    geode::createQuickPopup("Warning", "The following mod settings are incompatible: \n" + incompatString, "Ok").unwrap()->show();
     
   }
 
@@ -334,10 +334,10 @@ void Global::frameStepperOff() {
 }
 
 PauseLayer* Global::getPauseLayer() {
-  CCArray* children = CCDirector::sharedDirector()->getRunningScene()->getChildren();
+  CCArray* children = CCDirector::get()->getRunningScene()->getChildren();
   CCObject* child;
   CCARRAY_FOREACH(children, child) {
-    if (PauseLayer* pauseLayer = typeinfo_cast<PauseLayer*>(child))
+    if (PauseLayer* pauseLayer = as_type<PauseLayer*>(child))
       return pauseLayer;
   }
 

@@ -6,13 +6,13 @@
 
 class $modify(CCMenu) {
 	virtual bool ccTouchBegan(cocos2d::CCTouch* touch, cocos2d::CCEvent* event) {
-		CCScene* scene = CCDirector::sharedDirector()->getRunningScene();
+		CCScene* scene = CCDirector::get()->getRunningScene();
 		LoadMacroLayer* layer = scene->getChildByType<LoadMacroLayer>(0);
 
         if (!layer) return CCMenu::ccTouchBegan(touch, event);
 
         cocos2d::CCPoint pos = touch->getLocation();
-		float yCenter = CCDirector::sharedDirector()->getWinSize().height / 2.f;
+		float yCenter = CCDirector::get()->getWinSize().height / 2.f;
 
 		if (pos.y > yCenter - 100) return CCMenu::ccTouchBegan(touch, event);
 
@@ -45,7 +45,7 @@ void LoadMacroLayer::open(geode::Popup<>* layer, geode::Popup<>* layer2, bool au
 	layerReal->show();
 }
 
-void LoadMacroLayer::textChanged(CCTextInputNode* node) {
+void LoadMacroLayer::textChanged(TextInputNode* node) {
 	search = Utils::toLower(node->getString());
 	if (search != "") {
 		searchOff->setVisible(true);
@@ -70,7 +70,7 @@ void LoadMacroLayer::reloadList(int amount) {
 	ListView* listView = listLayer->getChildByType<ListView>(0);
 
 	CCLayer* contentLayer = nullptr;
-	contentLayer = typeinfo_cast<CCLayer*>(listView->m_tableView->getChildren()->objectAtIndex(0));
+	contentLayer = as_type<CCLayer*>(listView->m_tableView->getChildren()->objectAtIndex(0));
 
 	int childrenCount = 0;
 	float posY = 0.f;
@@ -128,7 +128,7 @@ void LoadMacroLayer::onSelectAll(CCObject* obj) {
 
 LoadMacroLayer* LoadMacroLayer::create(geode::Popup<>* layer, geode::Popup<>* layer2, bool autosaves) {
 	LoadMacroLayer* ret = new LoadMacroLayer();
-	if (ret->initAnchored(385, 291, layer, layer2, autosaves, Utils::getTexture().c_str())) {
+	if (ret->init(385, 291, layer, layer2, autosaves)) {
 		ret->autorelease();
 		return ret;
 	}
@@ -235,7 +235,7 @@ bool LoadMacroLayer::setup(geode::Popup<>* layer, geode::Popup<>* layer2, bool a
 	m_title->setPositionY(m_title->getPositionY() + 5);
     m_closeBtn->getNormalImage()->setScale(0.6f);
 
-	cocos2d::CCPoint offset = (CCDirector::sharedDirector()->getWinSize() - m_mainLayer->getContentSize()) / 2;
+	cocos2d::CCPoint offset = (CCDirector::get()->getWinSize() - m_mainLayer->getContentSize()) / 2;
     m_mainLayer->setPosition(m_mainLayer->getPosition() - offset);
     m_bgSprite->setPosition(m_bgSprite->getPosition() + offset);
     m_closeBtn->setPosition(m_closeBtn->getPosition() + offset);
@@ -247,7 +247,7 @@ bool LoadMacroLayer::setup(geode::Popup<>* layer, geode::Popup<>* layer2, bool a
 		CCMenuItemSpriteExtra* btn = CCMenuItemSpriteExtra::create(
 			icon,
 			this,
-			menu_selector(LoadMacroLayer::onImportMacro)
+			selectMenuHandler(LoadMacroLayer::onImportMacro)
 		);
 		btn->setPosition(ccp(165, -121));
 
@@ -267,7 +267,7 @@ bool LoadMacroLayer::setup(geode::Popup<>* layer, geode::Popup<>* layer2, bool a
 		btn = CCMenuItemSpriteExtra::create(
 			emptyBtn,
 			this,
-			menu_selector(LoadMacroLayer::openFolder)
+			selectMenuHandler(LoadMacroLayer::openFolder)
 		);
 		btn->setPosition(ccp(115, -121));
 
@@ -278,7 +278,7 @@ bool LoadMacroLayer::setup(geode::Popup<>* layer, geode::Popup<>* layer2, bool a
 		btn = CCMenuItemSpriteExtra::create(
 			spr,
 			this,
-			menu_selector(LoadMacroLayer::deleteSelected)
+			selectMenuHandler(LoadMacroLayer::deleteSelected)
 		);
 		btn->setPosition(ccp(65, -121));
 
@@ -290,7 +290,7 @@ bool LoadMacroLayer::setup(geode::Popup<>* layer, geode::Popup<>* layer2, bool a
 			btn = CCMenuItemSpriteExtra::create(
 				spr,
 				this,
-				menu_selector(AutoSaveLayer::open)
+				selectMenuHandler(AutoSaveLayer::open)
 			);
 			btn->setPosition(ccp(15, -121));
 
@@ -308,7 +308,7 @@ bool LoadMacroLayer::setup(geode::Popup<>* layer, geode::Popup<>* layer2, bool a
 	spr4->setPosition({20, 20});
 	spr3->addChild(spr4);
 
-	sortToggle = CCMenuItemToggler::create(spr1, spr3, this, menu_selector(LoadMacroLayer::updateSort));
+	sortToggle = CCMenuItemToggler::create(spr1, spr3, this, selectMenuHandler(LoadMacroLayer::updateSort));
 	sortToggle->setPosition({-145, 100});
 	sortToggle->setScale(0.55f);
 	sortToggle->toggle(false);
@@ -317,7 +317,7 @@ bool LoadMacroLayer::setup(geode::Popup<>* layer, geode::Popup<>* layer2, bool a
 	CCSprite* spriteOn = CCSprite::createWithSpriteFrameName("GJ_checkOn_001.png");
 	CCSprite* spriteOff = CCSprite::createWithSpriteFrameName("GJ_checkOff_001.png");
 
-	selectAllToggle = CCMenuItemToggler::create(spriteOff, spriteOn, this, menu_selector(LoadMacroLayer::onSelectAll));
+	selectAllToggle = CCMenuItemToggler::create(spriteOff, spriteOn, this, selectMenuHandler(LoadMacroLayer::onSelectAll));
 	selectAllToggle->setScale(0.585f);
 	selectAllToggle->setPosition({ -165, -121 });
 
@@ -336,7 +336,7 @@ bool LoadMacroLayer::setup(geode::Popup<>* layer, geode::Popup<>* layer2, bool a
 	searchOff = CCMenuItemSpriteExtra::create(
 		spr,
 		this,
-		menu_selector(LoadMacroLayer::clearSearch)
+		selectMenuHandler(LoadMacroLayer::clearSearch)
 	);
 	searchOff->setPosition(ccp(137, 100));
 	searchOff->setVisible(false);
@@ -411,7 +411,7 @@ void LoadMacroLayer::updateSort(CCObject*) {
 }
 
 void LoadMacroLayer::addList(bool refresh, float prevScroll) {
-	cocos2d::CCSize winSize = cocos2d::CCDirector::sharedDirector()->getWinSize();
+	cocos2d::CCSize winSize = cocos2d::CCDirector::get()->getWinSize();
 
 	std::filesystem::path path = Mod::get()->getSettingValue<std::filesystem::path>(isAutosaves ? "autosaves_folder" : "macros_folder");
 	std::vector<std::filesystem::path> macros = file::readDirectory(path).unwrapOrDefault();
@@ -466,7 +466,7 @@ void LoadMacroLayer::addList(bool refresh, float prevScroll) {
 	cocos2d::ccColor3B color2 = ccc3(std::max(0, color.r - 55), std::max(0, color.g - 55), std::max(0, color.b - 55));
 
 	CCARRAY_FOREACH(children, child) {
-		if (GenericListCell* cell = typeinfo_cast<GenericListCell*>(child)) {
+		if (GenericListCell* cell = as_type<GenericListCell*>(child)) {
 			allMacros.push_back(static_cast<MacroCell*>(cell->getChildren()->objectAtIndex(2)));
 
 			cocos2d::ccColor3B col = (it % 2 == 0) ? color1 : color2;
@@ -621,7 +621,7 @@ bool MacroCell::init(std::filesystem::path path, std::string name, std::time_t d
 
 	ButtonSprite* spr = ButtonSprite::create(btnText.c_str());
 	spr->setScale(isMerge ? 0.5425f : 0.62f);
-	CCMenuItemSpriteExtra* btn = CCMenuItemSpriteExtra::create(spr, this, menu_selector(MacroCell::onLoad));
+	CCMenuItemSpriteExtra* btn = CCMenuItemSpriteExtra::create(spr, this, selectMenuHandler(MacroCell::onLoad));
 	btn->setPosition(ccp(isMerge ? 277.26f : 288.26f, 17.5f));
 	menu->addChild(btn);
 
@@ -630,7 +630,7 @@ bool MacroCell::init(std::filesystem::path path, std::string name, std::time_t d
 	btn = CCMenuItemSpriteExtra::create(
 		spr2,
 		this,
-		menu_selector(MacroCell::onDelete)
+		selectMenuHandler(MacroCell::onDelete)
 	);
 	btn->setPosition(ccp(246, 17.5f));
 
@@ -640,7 +640,7 @@ bool MacroCell::init(std::filesystem::path path, std::string name, std::time_t d
 	CCSprite* spriteOn = CCSprite::createWithSpriteFrameName("GJ_checkOn_001.png");
 	CCSprite* spriteOff = CCSprite::createWithSpriteFrameName("GJ_checkOff_001.png");
 
-	toggler = CCMenuItemToggler::create(spriteOff, spriteOn, this, menu_selector(MacroCell::onSelect));
+	toggler = CCMenuItemToggler::create(spriteOff, spriteOn, this, selectMenuHandler(MacroCell::onSelect));
 	toggler->setScale(0.485f);
 	toggler->setPosition({ 220, 17.5 });
 
@@ -695,7 +695,7 @@ void MacroCell::handleLoad() {
 			players[0] = false;
 
 		if (mergeLayer) {
-			typeinfo_cast<MacroEditLayer*>(mergeLayer)->mergeMacro(newMacro.inputs, players, static_cast<LoadMacroLayer*>(loadLayer)->owToggle->isToggled());
+			as_type<MacroEditLayer*>(mergeLayer)->mergeMacro(newMacro.inputs, players, static_cast<LoadMacroLayer*>(loadLayer)->owToggle->isToggled());
 			loadLayer->keyBackClicked();
 		}
 
@@ -714,7 +714,7 @@ void MacroCell::handleLoad() {
 
 	RecordLayer* newLayer = nullptr;
 
-	if (RecordLayer* layer = typeinfo_cast<RecordLayer*>(menuLayer)) {
+	if (RecordLayer* layer = as_type<RecordLayer*>(menuLayer)) {
 		layer->keyBackClicked();
 		newLayer = RecordLayer::openMenu(true);
 	}

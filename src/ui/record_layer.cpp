@@ -18,8 +18,8 @@ const std::vector<std::vector<RecordSetting>> settings {
 		{ "TPS Bypass:", "macro_tps_enabled", InputType::Tps, 0.4f },
 		{ "Speedhack:", "macro_speedhack_enabled", InputType::Speedhack, 0.4f },
 		{ "Seed:", "macro_seed_enabled", InputType::Seed, 0.4f },
-		{ "Enable Noclip:", "macro_noclip", InputType::Settings, 0.325f, menu_selector(NoclipSettingsLayer::open) },
-		{ "Show Trajectory:", "macro_show_trajectory", InputType::Settings, 0.325f, menu_selector(TrajectorySettingsLayer::open)  },
+		{ "Enable Noclip:", "macro_noclip", InputType::Settings, 0.325f, selectMenuHandler(NoclipSettingsLayer::open) },
+		{ "Show Trajectory:", "macro_show_trajectory", InputType::Settings, 0.325f, selectMenuHandler(TrajectorySettingsLayer::open)  },
 		{ "Enable Frame Stepper:", "macro_frame_stepper", InputType::None },
 	},
 	{
@@ -45,8 +45,8 @@ const std::vector<std::vector<RecordSetting>> settings {
 		{ "Hide recording label:", "macro_hide_recording_label", InputType::None }
 	},
 	{
-		{ "Enable Clickbot:", "clickbot_enabled", InputType::Settings, 0.325f, menu_selector(ClickbotLayer::open)},
-		{ "Enable Autoclicker:", "autoclicker_enabled", InputType::Settings, 0.3f, menu_selector(AutoclickerLayer::open) },
+		{ "Enable Clickbot:", "clickbot_enabled", InputType::Settings, 0.325f, selectMenuHandler(ClickbotLayer::open)},
+		{ "Enable Autoclicker:", "autoclicker_enabled", InputType::Settings, 0.3f, selectMenuHandler(AutoclickerLayer::open) },
 		{ "Always Practice Fixes:", "macro_always_practice_fixes", InputType::None },
 		{ "Ignore inputs:", "macro_ignore_inputs", InputType::None },
 		{ "Show Frame Label:", "macro_show_frame_label", InputType::None },
@@ -55,7 +55,7 @@ const std::vector<std::vector<RecordSetting>> settings {
 	},
     {
 		{ "Respawn Time:", "respawn_time_enabled", InputType::Respawn },
-		{ "Input Mirror:", "p2_input_mirror", InputType::Settings, 0.325f, menu_selector(MirrorSettingsLayer::open) },
+		{ "Input Mirror:", "p2_input_mirror", InputType::Settings, 0.325f, selectMenuHandler(MirrorSettingsLayer::open) },
 		{ "Disable Shaders:", "disable_shaders", InputType::None },
 		{ "Instant Mirror Portal:", "instant_mirror_portal", InputType::None },
 		{ "No Mirror Portal:", "no_mirror_portal", InputType::None },
@@ -81,7 +81,7 @@ class $modify(PauseLayer) {
 
         CCMenuItemSpriteExtra* btn = CCMenuItemSpriteExtra::create(sprite,
             this,
-            menu_selector(RecordLayer::openMenu2));
+            selectMenuHandler(RecordLayer::openMenu2));
         
         if (!Loader::get()->isModLoaded("geode.node-ids")) {
             CCMenu* menu = CCMenu::create();
@@ -114,8 +114,8 @@ $execute{
     geode::listenForSettingChanges("background_color", +[](cocos2d::ccColor3B value) {
         auto& g = Global::get();
         if (g.layer) {
-            CCArray* children = CCDirector::sharedDirector()->getRunningScene()->getChildren();
-            if (FLAlertLayer* layer = typeinfo_cast<FLAlertLayer*>(children->lastObject()))
+            CCArray* children = CCDirector::get()->getRunningScene()->getChildren();
+            if (FLAlertLayer* layer = as_type<FLAlertLayer*>(children->lastObject()))
                 layer->keyBackClicked();
 
             static_cast<RecordLayer*>(g.layer)->onClose(nullptr);
@@ -137,7 +137,7 @@ RecordLayer* RecordLayer::openMenu(bool instant) {
     PlayLayer* pl = PlayLayer::get();
     bool cursor = false;
 
-    CCArray* children = CCDirector::sharedDirector()->getRunningScene()->getChildren();
+    CCArray* children = CCDirector::get()->getRunningScene()->getChildren();
     CCObject* child;
 
     if (g.layer)
@@ -303,7 +303,7 @@ void RecordLayer::macroInfo(CCObject*) {
     MacroInfoLayer::create()->show();
 }
 
-void RecordLayer::textChanged(CCTextInputNode* node) {
+void RecordLayer::textChanged(TextInputNode* node) {
     if (!node) return;
 
     mod = Mod::get();
@@ -433,7 +433,7 @@ void RecordLayer::toggleSetting(CCObject* obj) {
         Interface::updateButtons();
 
     if (id == "render_only_song" && value) {
-        CCScene* scene = CCDirector::sharedDirector()->getRunningScene();
+        CCScene* scene = CCDirector::get()->getRunningScene();
         if (RenderSettingsLayer* layer = scene->getChildByType<RenderSettingsLayer>(0)) {
             if (!layer->recordAudioToggle) return;
             layer->recordAudioToggle->toggle(false);
@@ -442,7 +442,7 @@ void RecordLayer::toggleSetting(CCObject* obj) {
     }
 
     if (id == "render_record_audio" && value) {
-        CCScene* scene = CCDirector::sharedDirector()->getRunningScene();
+        CCScene* scene = CCDirector::get()->getRunningScene();
         if (RenderSettingsLayer* layer = scene->getChildByType<RenderSettingsLayer>(0)) {
             if (!layer->onlySongToggle) return;
             layer->onlySongToggle->toggle(false);
@@ -484,7 +484,7 @@ void RecordLayer::openKeybinds(CCObject*) {
     MoreOptionsLayer::create()->onKeybindings(nullptr);
     CCScene* scene = CCDirector::get()->getRunningScene();
 
-    FLAlertLayer* layer = typeinfo_cast<FLAlertLayer*>(scene->getChildren()->lastObject());
+    FLAlertLayer* layer = as_type<FLAlertLayer*>(scene->getChildren()->lastObject());
     if (!layer) return showKeybindsWarning();
 
     CCLayer* mainLayer = layer->getChildByType<CCLayer>(0);
@@ -545,7 +545,7 @@ bool RecordLayer::setup() {
 
     Utils::setBackgroundColor(m_bgSprite);
     
-    cocos2d::CCPoint offset = (CCDirector::sharedDirector()->getWinSize() - m_mainLayer->getContentSize()) / 2;
+    cocos2d::CCPoint offset = (CCDirector::get()->getWinSize() - m_mainLayer->getContentSize()) / 2;
     m_mainLayer->setPosition(m_mainLayer->getPosition() - offset);
     m_closeBtn->setPosition(m_closeBtn->getPosition() + offset);
     m_bgSprite->setPosition(m_bgSprite->getPosition() + offset);
@@ -602,7 +602,7 @@ bool RecordLayer::setup() {
     codecBtnLbl->setOpacity(148);
     codecBtnLbl->setScale(0.65f);
 
-    CCMenuItemSpriteExtra* codecBtn = CCMenuItemSpriteExtra::create(codecBtnLbl, this, menu_selector(RecordLayer::showCodecPopup));
+    CCMenuItemSpriteExtra* codecBtn = CCMenuItemSpriteExtra::create(codecBtnLbl, this, selectMenuHandler(RecordLayer::showCodecPopup));
     codecBtn->setPosition({ -26, -49 });
 
     menu->addChild(codecBtn);
@@ -635,10 +635,10 @@ bool RecordLayer::setup() {
     bg->setContentSize({ 313, 339 });
     menu->addChild(bg);
 
-    recording = CCMenuItemToggler::create(spriteOff, spriteOn, this, menu_selector(RecordLayer::toggleRecording));
+    recording = CCMenuItemToggler::create(spriteOff, spriteOn, this, selectMenuHandler(RecordLayer::toggleRecording));
     recording->toggle(g.state == state::recording);
 
-    playing = CCMenuItemToggler::create(spriteOff, spriteOn, this, menu_selector(RecordLayer::togglePlaying));
+    playing = CCMenuItemToggler::create(spriteOff, spriteOn, this, selectMenuHandler(RecordLayer::togglePlaying));
     playing->toggle(g.state == state::playing);
 
     recording->setPosition(ccp(-161.5, 78));
@@ -712,7 +712,7 @@ bool RecordLayer::setup() {
 
     CCMenuItemSpriteExtra* btn = CCMenuItemSpriteExtra::create(btnSprite,
         this,
-        menu_selector(RecordLayer::openSaveMacro));
+        selectMenuHandler(RecordLayer::openSaveMacro));
 
     btn->setPosition(ccp(-176, 34));
     menu->addChild(btn);
@@ -726,7 +726,7 @@ bool RecordLayer::setup() {
 
     btn = CCMenuItemSpriteExtra::create(btnSprite,
         this,
-        menu_selector(RecordLayer::openKeybinds));
+        selectMenuHandler(RecordLayer::openKeybinds));
 
     btn->setPosition(ccp(40, -100));
     menu->addChild(btn);
@@ -737,7 +737,7 @@ bool RecordLayer::setup() {
 
     btn = CCMenuItemSpriteExtra::create(btnSprite,
         this,
-        menu_selector(RecordLayer::moreSettings));
+        selectMenuHandler(RecordLayer::moreSettings));
 
     btn->setPosition(ccp(148, -100));
     menu->addChild(btn);
@@ -747,7 +747,7 @@ bool RecordLayer::setup() {
 
     btn = CCMenuItemSpriteExtra::create(btnSprite,
         this,
-        menu_selector(RecordLayer::openLoadMacro));
+        selectMenuHandler(RecordLayer::openLoadMacro));
 
     btn->setPosition(ccp(-115, 34));
     menu->addChild(btn);
@@ -757,12 +757,12 @@ bool RecordLayer::setup() {
 
     btn = CCMenuItemSpriteExtra::create(btnSprite,
         this,
-        menu_selector(RecordLayer::onEditMacro));
+        selectMenuHandler(RecordLayer::onEditMacro));
 
     btn->setPosition(ccp(-56, 34));
     menu->addChild(btn);
 
-    widthInput = CCTextInputNode::create(150, 30, "Width", "chatFont.fnt");
+    widthInput = TextInputNode::create(150, 30, "Width", "chatFont.fnt");
     widthInput->m_textField->setAnchorPoint({ 0.5f, 0.5f });
     widthInput->ignoreAnchorPointForPosition(true);
     widthInput->m_placeholderLabel->setAnchorPoint({ 0.5f, 0.5f });
@@ -777,7 +777,7 @@ bool RecordLayer::setup() {
     widthInput->setID("render-input");
     menu->addChild(widthInput);
 
-    heightInput = CCTextInputNode::create(150, 30, "Height", "chatFont.fnt");
+    heightInput = TextInputNode::create(150, 30, "Height", "chatFont.fnt");
     heightInput->m_textField->setAnchorPoint({ 0.5f, 0.5f });
     heightInput->ignoreAnchorPointForPosition(true);
     heightInput->m_placeholderLabel->setAnchorPoint({ 0.5f, 0.5f });
@@ -792,7 +792,7 @@ bool RecordLayer::setup() {
     heightInput->setID("render-input");
     menu->addChild(heightInput);
 
-    bitrateInput = CCTextInputNode::create(150, 30, "br", "chatFont.fnt");
+    bitrateInput = TextInputNode::create(150, 30, "br", "chatFont.fnt");
     bitrateInput->m_textField->setAnchorPoint({ 0.5f, 0.5f });
     bitrateInput->ignoreAnchorPointForPosition(true);
     bitrateInput->m_placeholderLabel->setAnchorPoint({ 0.5f, 0.5f });
@@ -817,7 +817,7 @@ bool RecordLayer::setup() {
     btn = CCMenuItemSpriteExtra::create(
         emptyBtn,
         this,
-        menu_selector(RecordLayer::openPresets)
+        selectMenuHandler(RecordLayer::openPresets)
     );
     btn->setPosition(ccp(-177.5, -97));
 
@@ -829,13 +829,13 @@ bool RecordLayer::setup() {
     btn = CCMenuItemSpriteExtra::create(
         spr,
         this,
-        menu_selector(RenderSettingsLayer::open)
+        selectMenuHandler(RenderSettingsLayer::open)
     );
     btn->setPosition(ccp(-129.5, -97));
     menu->addChild(btn);
 
 
-    codecInput = CCTextInputNode::create(150, 30, "Codec", "chatFont.fnt");
+    codecInput = TextInputNode::create(150, 30, "Codec", "chatFont.fnt");
     codecInput->m_textField->setAnchorPoint({ 0.5f, 0.5f });
     codecInput->ignoreAnchorPointForPosition(true);
     codecInput->m_placeholderLabel->setAnchorPoint({ 0.5f, 0.5f });
@@ -850,7 +850,7 @@ bool RecordLayer::setup() {
     codecInput->setMaxLabelWidth(74.f);
     menu->addChild(codecInput);
 
-    fpsInput = CCTextInputNode::create(150, 30, "FPS", "chatFont.fnt");
+    fpsInput = TextInputNode::create(150, 30, "FPS", "chatFont.fnt");
     fpsInput->m_textField->setAnchorPoint({ 0.5f, 0.5f });
     fpsInput->ignoreAnchorPointForPosition(true);
     fpsInput->m_placeholderLabel->setAnchorPoint({ 0.5f, 0.5f });
@@ -920,7 +920,7 @@ bool RecordLayer::setup() {
     ButtonSprite* spriteOff2 = ButtonSprite::create("Start");
     spriteOff2->setScale(0.74f);
 
-    renderToggle = CCMenuItemToggler::create(spriteOff2, spriteOn2, this, menu_selector(RecordLayer::toggleRender));
+    renderToggle = CCMenuItemToggler::create(spriteOff2, spriteOn2, this, selectMenuHandler(RecordLayer::toggleRender));
     renderToggle->toggle(g.renderer.recording || g.renderer.recordingAudio);
 
     renderToggle->setPosition(ccp(-65.5, -100));
@@ -931,7 +931,7 @@ bool RecordLayer::setup() {
     btn = CCMenuItemSpriteExtra::create(
         spr,
         this,
-        menu_selector(RecordLayer::macroInfo)
+        selectMenuHandler(RecordLayer::macroInfo)
     );
     btn->setPosition(ccp(-36, 107));
     menu->addChild(btn);
@@ -941,7 +941,7 @@ bool RecordLayer::setup() {
     btn = CCMenuItemSpriteExtra::create(
         spr,
         this,
-        menu_selector(RecordLayer::updatePage)
+        selectMenuHandler(RecordLayer::updatePage)
     );
     btn->setPosition(ccp(-5, 0));
     btn->setID("page-left");
@@ -953,7 +953,7 @@ bool RecordLayer::setup() {
     btn = CCMenuItemSpriteExtra::create(
         spr,
         this,
-        menu_selector(RecordLayer::updatePage)
+        selectMenuHandler(RecordLayer::updatePage)
     );
     btn->setPosition(ccp(209, 4.3));
     btn->setContentSize({ 26, 32.4 });
@@ -975,8 +975,8 @@ bool RecordLayer::setup() {
 
     CCSprite* dickordSpr = CCSprite::createWithSpriteFrameName("gj_discordIcon_001.png");
     dickordSpr->setScale(0.9f);
-    CCMenuItemSpriteExtra* dickordBtn = CCMenuItemSpriteExtra::create(dickordSpr, this, menu_selector(RecordLayer::onDiscord));
-    dickordBtn->setPosition((CCDirector::sharedDirector()->getWinSize() / 2 - m_size / 2 + ccp(-16, 16)));
+    CCMenuItemSpriteExtra* dickordBtn = CCMenuItemSpriteExtra::create(dickordSpr, this, selectMenuHandler(RecordLayer::onDiscord));
+    dickordBtn->setPosition((CCDirector::get()->getWinSize() / 2 - m_size / 2 + ccp(-16, 16)));
     m_buttonMenu->addChild(dickordBtn);
 
     if (!Mod::get()->setSavedValue<bool>("dickord", true))
@@ -1011,7 +1011,7 @@ void RecordLayer::loadSetting(RecordSetting sett, float yPos) {
         // Code when disabled xD!
     }
 
-    CCMenuItemToggler* toggle = CCMenuItemToggler::create(spriteOff, spriteOn, this, menu_selector(RecordLayer::toggleSetting));
+    CCMenuItemToggler* toggle = CCMenuItemToggler::create(spriteOff, spriteOn, this, selectMenuHandler(RecordLayer::toggleSetting));
     toggle->setPosition(ccp(175, yPos));
     toggle->setScale(toggleScale);
     toggle->toggle(mod->getSavedValue<bool>(sett.id));
@@ -1052,7 +1052,7 @@ void RecordLayer::loadSetting(RecordSetting sett, float yPos) {
         CCMenuItemSpriteExtra* btn = CCMenuItemSpriteExtra::create(
             emptyBtn,
             this,
-            menu_selector(RecordLayer::onAutosaves)
+            selectMenuHandler(RecordLayer::onAutosaves)
         );
         btn->setPosition(ccp(147, yPos));
 
@@ -1072,7 +1072,7 @@ void RecordLayer::loadSetting(RecordSetting sett, float yPos) {
         nodes.push_back(static_cast<CCNode*>(bg));
         menu->addChild(bg);
 
-        speedhackInput = CCTextInputNode::create(150, 30, "SH", "chatFont.fnt");
+        speedhackInput = TextInputNode::create(150, 30, "SH", "chatFont.fnt");
         speedhackInput->setPosition(ccp(127.5, yPos));
         speedhackInput->m_textField->setAnchorPoint({ 0.5f, 0.5f });
         speedhackInput->ignoreAnchorPointForPosition(true);
@@ -1104,7 +1104,7 @@ void RecordLayer::loadSetting(RecordSetting sett, float yPos) {
         nodes.push_back(static_cast<CCNode*>(tpsBg));
         menu->addChild(tpsBg);
 
-        tpsInput = CCTextInputNode::create(150, 30, "tps", "chatFont.fnt");
+        tpsInput = TextInputNode::create(150, 30, "tps", "chatFont.fnt");
         tpsInput->setPosition(ccp(133.5, yPos));
         tpsInput->m_textField->setAnchorPoint({ 0.5f, 0.5f });
         tpsInput->ignoreAnchorPointForPosition(true);
@@ -1136,7 +1136,7 @@ void RecordLayer::loadSetting(RecordSetting sett, float yPos) {
         nodes.push_back(static_cast<CCNode*>(bg));
         menu->addChild(bg);
 
-        seedInput = CCTextInputNode::create(150, 30, "Seed", "chatFont.fnt");
+        seedInput = TextInputNode::create(150, 30, "Seed", "chatFont.fnt");
         seedInput->setPosition(ccp(109.5, yPos));
         seedInput->m_textField->setAnchorPoint({ 0.5f, 0.5f });
         seedInput->ignoreAnchorPointForPosition(true);
@@ -1168,7 +1168,7 @@ void RecordLayer::loadSetting(RecordSetting sett, float yPos) {
         nodes.push_back(static_cast<CCNode*>(bg));
         menu->addChild(bg);
 
-        respawnInput = CCTextInputNode::create(150, 30, "sec", "chatFont.fnt");
+        respawnInput = TextInputNode::create(150, 30, "sec", "chatFont.fnt");
         respawnInput->setPosition(ccp(127.5, yPos));
         respawnInput->m_textField->setAnchorPoint({ 0.5f, 0.5f });
         respawnInput->ignoreAnchorPointForPosition(true);

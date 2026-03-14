@@ -33,7 +33,7 @@ class $modify(FLAlertLayer) {
 
     virtual bool ccTouchBegan(cocos2d::CCTouch * touch, cocos2d::CCEvent * event) {
         if (!FLAlertLayer::ccTouchBegan(touch, event)) return false;
-        MacroEditLayer* layer = typeinfo_cast<MacroEditLayer*>(this);
+        MacroEditLayer* layer = as_type<MacroEditLayer*>(this);
 
         if (!layer) return true;
 
@@ -44,7 +44,7 @@ class $modify(FLAlertLayer) {
 
     virtual void ccTouchMoved(cocos2d::CCTouch * touch, cocos2d::CCEvent * event) {
         FLAlertLayer::ccTouchMoved(touch, event);
-        MacroEditLayer* layer = typeinfo_cast<MacroEditLayer*>(this);
+        MacroEditLayer* layer = as_type<MacroEditLayer*>(this);
 
         if (!layer) return;
 
@@ -55,7 +55,7 @@ class $modify(FLAlertLayer) {
 
     virtual void ccTouchEnded(cocos2d::CCTouch * touch, cocos2d::CCEvent * event) {
         FLAlertLayer::ccTouchEnded(touch, event);
-        MacroEditLayer* layer = typeinfo_cast<MacroEditLayer*>(this);
+        MacroEditLayer* layer = as_type<MacroEditLayer*>(this);
 
         if (!layer) return;
 
@@ -94,7 +94,7 @@ void MacroEditLayer::onClose(CCObject*) {
 void MacroEditLayer::updateHover(cocos2d::CCPoint pos) {
     if (pageInputs.empty()) return;
 
-    cocos2d::CCSize center = CCDirector::sharedDirector()->getWinSize() / 2.f;
+    cocos2d::CCSize center = CCDirector::get()->getWinSize() / 2.f;
 
     float xMin = center.width - 91 - 95;
     float xMax = center.width - 91 + 95;
@@ -192,7 +192,7 @@ bool MacroEditLayer::setup() {
 
     CCSprite* spr = CCSprite::createWithSpriteFrameName("GJ_arrow_01_001.png");
     spr->setScale(0.55f);
-    pageLeftBtn = CCMenuItemSpriteExtra::create(spr, this, menu_selector(MacroEditLayer::switchPage));
+    pageLeftBtn = CCMenuItemSpriteExtra::create(spr, this, selectMenuHandler(MacroEditLayer::switchPage));
     pageLeftBtn->setID("left");
     pageLeftBtn->setPositionX(-199);
     menu->addChild(pageLeftBtn);
@@ -200,37 +200,37 @@ bool MacroEditLayer::setup() {
     spr = CCSprite::createWithSpriteFrameName("GJ_arrow_01_001.png");
     spr->setFlipX(true);
     spr->setScale(0.55f);
-    pageRightBtn = CCMenuItemSpriteExtra::create(spr, this, menu_selector(MacroEditLayer::switchPage));
+    pageRightBtn = CCMenuItemSpriteExtra::create(spr, this, selectMenuHandler(MacroEditLayer::switchPage));
     pageRightBtn->setPositionX(17);
     menu->addChild(pageRightBtn);
 
     ButtonSprite* btnSpr = ButtonSprite::create("Apply");
     btnSpr->setScale(0.5f);
-    saveBtn = CCMenuItemSpriteExtra::create(btnSpr, this, menu_selector(MacroEditLayer::onSave));
+    saveBtn = CCMenuItemSpriteExtra::create(btnSpr, this, selectMenuHandler(MacroEditLayer::onSave));
     saveBtn->setPosition({185, -99});
     menu->addChild(saveBtn);
 
     btnSpr = ButtonSprite::create("Merge");
     btnSpr->setScale(0.5f);
-    CCMenuItemSpriteExtra* btn = CCMenuItemSpriteExtra::create(btnSpr, this, menu_selector(MacroEditLayer::onMerge));
+    CCMenuItemSpriteExtra* btn = CCMenuItemSpriteExtra::create(btnSpr, this, selectMenuHandler(MacroEditLayer::onMerge));
     btn->setPosition({72, -99});
     menu->addChild(btn);
 
     btnSpr = ButtonSprite::create("Clear");
     btnSpr->setScale(0.5f);
-    btn = CCMenuItemSpriteExtra::create(btnSpr, this, menu_selector(MacroEditLayer::onClear));
+    btn = CCMenuItemSpriteExtra::create(btnSpr, this, selectMenuHandler(MacroEditLayer::onClear));
     btn->setPosition({128.5, -99});
     menu->addChild(btn);
 
 	spr = CCSprite::createWithSpriteFrameName("GJ_plusBtn_001.png");
     spr->setScale(0.45f);
-    btn = CCMenuItemSpriteExtra::create(spr, this, menu_selector(MacroEditLayer::onAddInput));
+    btn = CCMenuItemSpriteExtra::create(spr, this, selectMenuHandler(MacroEditLayer::onAddInput));
     btn->setPosition({23.5, -94});
     menu->addChild(btn);
 
     spr = CCSprite::createWithSpriteFrameName("GJ_deleteSongBtn_001.png");
     spr->setScale(0.55f);
-    deleteBtn = CCMenuItemSpriteExtra::create(spr, this, menu_selector(MacroEditLayer::onRemoveInput));
+    deleteBtn = CCMenuItemSpriteExtra::create(spr, this, selectMenuHandler(MacroEditLayer::onRemoveInput));
     deleteBtn->setPosition({23.5, -64});
     menu->addChild(deleteBtn);
 
@@ -272,14 +272,14 @@ bool MacroEditLayer::setup() {
 
     spr = CCSprite::createWithSpriteFrameName("edit_leftBtn_001.png");
     spr->setScale(0.55f);
-    btn = CCMenuItemSpriteExtra::create(spr, this, menu_selector(MacroEditLayer::switchFrame));
+    btn = CCMenuItemSpriteExtra::create(spr, this, selectMenuHandler(MacroEditLayer::switchFrame));
     btn->setPosition({xPos + 62, yPos});
     btn->setID("left");
     selectedInputMenu->addChild(btn);
 
     spr = CCSprite::createWithSpriteFrameName("edit_rightBtn_001.png");
     spr->setScale(0.55f);
-    btn = CCMenuItemSpriteExtra::create(spr, this, menu_selector(MacroEditLayer::switchFrame));
+    btn = CCMenuItemSpriteExtra::create(spr, this, selectMenuHandler(MacroEditLayer::switchFrame));
     btn->setPosition({xPos + 120, yPos});
     selectedInputMenu->addChild(btn);
 
@@ -291,14 +291,14 @@ bool MacroEditLayer::setup() {
 
     spr = CCSprite::createWithSpriteFrameName("edit_leftBtn_001.png");
     spr->setScale(0.55f);
-    btn = CCMenuItemSpriteExtra::create(spr, this, menu_selector(MacroEditLayer::switchButton));
+    btn = CCMenuItemSpriteExtra::create(spr, this, selectMenuHandler(MacroEditLayer::switchButton));
     btn->setPosition({xPos + 62, yPos - 35});
     btn->setID("left");
     selectedInputMenu->addChild(btn);
 
     spr = CCSprite::createWithSpriteFrameName("edit_rightBtn_001.png");
     spr->setScale(0.55f);
-    btn = CCMenuItemSpriteExtra::create(spr, this, menu_selector(MacroEditLayer::switchButton));
+    btn = CCMenuItemSpriteExtra::create(spr, this, selectMenuHandler(MacroEditLayer::switchButton));
     btn->setPosition({xPos + 120, yPos - 35});
     selectedInputMenu->addChild(btn);
     
@@ -324,13 +324,13 @@ bool MacroEditLayer::setup() {
 
     spr = CCSprite::createWithSpriteFrameName("edit_leftBtn_001.png");
     spr->setScale(0.55f);
-    btn = CCMenuItemSpriteExtra::create(spr, this, menu_selector(MacroEditLayer::switchAction));
+    btn = CCMenuItemSpriteExtra::create(spr, this, selectMenuHandler(MacroEditLayer::switchAction));
     btn->setPosition({xPos + 62, yPos - 66});
     selectedInputMenu->addChild(btn);
 
     spr = CCSprite::createWithSpriteFrameName("edit_rightBtn_001.png");
     spr->setScale(0.55f);
-    btn = CCMenuItemSpriteExtra::create(spr, this, menu_selector(MacroEditLayer::switchAction));
+    btn = CCMenuItemSpriteExtra::create(spr, this, selectMenuHandler(MacroEditLayer::switchAction));
     btn->setPosition({xPos + 120, yPos - 66});
     selectedInputMenu->addChild(btn);
     
@@ -356,13 +356,13 @@ bool MacroEditLayer::setup() {
 
     spr = CCSprite::createWithSpriteFrameName("edit_leftBtn_001.png");
     spr->setScale(0.55f);
-    btn = CCMenuItemSpriteExtra::create(spr, this, menu_selector(MacroEditLayer::switchPlayer));
+    btn = CCMenuItemSpriteExtra::create(spr, this, selectMenuHandler(MacroEditLayer::switchPlayer));
     btn->setPosition({xPos + 62, yPos - 97});
     selectedInputMenu->addChild(btn);
 
     spr = CCSprite::createWithSpriteFrameName("edit_rightBtn_001.png");
     spr->setScale(0.55f);
-    btn = CCMenuItemSpriteExtra::create(spr, this, menu_selector(MacroEditLayer::switchPlayer));
+    btn = CCMenuItemSpriteExtra::create(spr, this, selectMenuHandler(MacroEditLayer::switchPlayer));
     btn->setPosition({xPos + 120, yPos - 97});
     selectedInputMenu->addChild(btn);
 
@@ -401,7 +401,7 @@ bool MacroEditLayer::setup() {
 
     editLayer = this;
 
-    cocos2d::CCPoint offset = (CCDirector::sharedDirector()->getWinSize() - m_mainLayer->getContentSize()) / 2;
+    cocos2d::CCPoint offset = (CCDirector::get()->getWinSize() - m_mainLayer->getContentSize()) / 2;
     m_mainLayer->setPosition(m_mainLayer->getPosition() - offset);
     m_closeBtn->setPosition(m_closeBtn->getPosition() + offset);
     m_bgSprite->setPosition(m_bgSprite->getPosition() + offset);
@@ -536,7 +536,7 @@ InputText MacroEditLayer::getInputText(input input) {
     return ret;
 }
 
-void MacroEditLayer::textChanged(CCTextInputNode* input) {
+void MacroEditLayer::textChanged(TextInputNode* input) {
     if (!input || !editLayer) return;
 
     std::string text = input->getString();
@@ -886,10 +886,10 @@ void MacroEditLayer::onSave(CCObject*) {
 
             onClose(nullptr);
 
-            CCArray* children = CCDirector::sharedDirector()->getRunningScene()->getChildren();
+            CCArray* children = CCDirector::get()->getRunningScene()->getChildren();
             CCObject* child;
             CCARRAY_FOREACH(children, child) {
-                if (RecordLayer* layer = typeinfo_cast<RecordLayer*>(child)) {
+                if (RecordLayer* layer = as_type<RecordLayer*>(child)) {
                     layer->keyBackClicked();
                     break;
                 }
@@ -899,10 +899,10 @@ void MacroEditLayer::onSave(CCObject*) {
             MacroEditLayer::open(true);
 
             Loader::get()->queueInMainThread([] {
-                CCArray* children = CCDirector::sharedDirector()->getRunningScene()->getChildren();
+                CCArray* children = CCDirector::get()->getRunningScene()->getChildren();
                 CCObject* child;
                 CCARRAY_FOREACH(children, child) {
-                    if (MacroEditLayer* layer = typeinfo_cast<MacroEditLayer*>(child)) {
+                    if (MacroEditLayer* layer = as_type<MacroEditLayer*>(child)) {
                         editLayer = layer;
                         break;
                     }
@@ -955,13 +955,13 @@ void MacroEditLayer::onClear(CCObject*) {
 void MacroEditLayer::onMerge(CCObject*) {
     geode::Popup<>* layer = nullptr;
     if (Global::get().layer)
-        layer = typeinfo_cast<geode::Popup<>*>(Global::get().layer);
+        layer = as_type<geode::Popup<>*>(Global::get().layer);
     else {
-        CCArray* children = CCDirector::sharedDirector()->getRunningScene()->getChildren();
+        CCArray* children = CCDirector::get()->getRunningScene()->getChildren();
         CCObject* child;
         CCARRAY_FOREACH(children, child) {
-            if (typeinfo_cast<RecordLayer*>(child)) {
-                layer = typeinfo_cast<geode::Popup<>*>(child);
+            if (as_type<RecordLayer*>(child)) {
+                layer = as_type<geode::Popup<>*>(child);
                 break;
             }
         }

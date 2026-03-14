@@ -52,15 +52,15 @@ public:
 	CCMenuItemSpriteExtra* FPSLeft = nullptr;
 	CCMenuItemSpriteExtra* FPSRight = nullptr;
 
-	CCTextInputNode* widthInput = nullptr;
-	CCTextInputNode* heightInput = nullptr;
-	CCTextInputNode* bitrateInput = nullptr;
-	CCTextInputNode* fpsInput = nullptr;
-	CCTextInputNode* codecInput = nullptr;
-	CCTextInputNode* seedInput = nullptr;
-	CCTextInputNode* speedhackInput = nullptr;
-	CCTextInputNode* respawnInput = nullptr;
-	CCTextInputNode* tpsInput = nullptr;
+	TextInputNode* widthInput = nullptr;
+	TextInputNode* heightInput = nullptr;
+	TextInputNode* bitrateInput = nullptr;
+	TextInputNode* fpsInput = nullptr;
+	TextInputNode* codecInput = nullptr;
+	TextInputNode* seedInput = nullptr;
+	TextInputNode* speedhackInput = nullptr;
+	TextInputNode* respawnInput = nullptr;
+	TextInputNode* tpsInput = nullptr;
 
 	std::vector<CCNode*> nodes;
 	std::vector<CCSprite*> dots;
@@ -88,7 +88,7 @@ public:
 	
 	virtual void onClose(cocos2d::CCObject*) override;
 
-	void textChanged(CCTextInputNode* node) override;
+	void textChanged(TextInputNode* node) override;
 
 	void checkSpeedhack();
 

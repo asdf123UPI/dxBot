@@ -25,7 +25,7 @@ private:
 
 	STATIC_CREATE(AutoclickerLayer, 250, 240)
 
-	void textChanged(CCTextInputNode*) override {
+	void textChanged(TextInputNode*) override {
 		auto& g = Global::get();
 		g.holdFor = geode::utils::numFromString<int>(holdInput->getString()).unwrapOr(0);
 		g.releaseFor = geode::utils::numFromString<int>(releaseInput->getString()).unwrapOr(0);
@@ -144,7 +144,7 @@ private:
 			CCSprite::createWithSpriteFrameName("GJ_checkOff_001.png"),
 			CCSprite::createWithSpriteFrameName("GJ_checkOn_001.png"),
 			this,
-			menu_selector(AutoclickerLayer::onToggle)
+			selectMenuHandler(AutoclickerLayer::onToggle)
 		);
 		toggleP1->setPosition({162, 195});
 		toggleP1->setScale(0.5f);
@@ -155,7 +155,7 @@ private:
 			CCSprite::createWithSpriteFrameName("GJ_checkOff_001.png"),
 			CCSprite::createWithSpriteFrameName("GJ_checkOn_001.png"),
 			this,
-			menu_selector(AutoclickerLayer::onToggle)
+			selectMenuHandler(AutoclickerLayer::onToggle)
 		);
 		toggleP2->setPosition({162, 115});
 		toggleP2->setScale(0.5f);
@@ -164,7 +164,7 @@ private:
 
 		ButtonSprite* btnSpr = ButtonSprite::create("Ok");
 		btnSpr->setScale(0.7f);
-		CCMenuItemSpriteExtra* btn = CCMenuItemSpriteExtra::create(btnSpr, this, menu_selector(AutoclickerLayer::onClose));
+		CCMenuItemSpriteExtra* btn = CCMenuItemSpriteExtra::create(btnSpr, this, selectMenuHandler(AutoclickerLayer::onClose));
 		btn->setPosition({m_size.width / 2, 24});
 		m_buttonMenu->addChild(btn);
 

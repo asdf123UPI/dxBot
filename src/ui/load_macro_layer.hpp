@@ -76,7 +76,7 @@ public:
 		file::openFolder(Mod::get()->getSettingValue<std::filesystem::path>(isAutosaves ? "autosaves_folder" : "macros_folder"));
 	}
 
-	void textChanged(CCTextInputNode* p) override;
+	void textChanged(TextInputNode* p) override;
 
 	void clearSearch(CCObject*);
 

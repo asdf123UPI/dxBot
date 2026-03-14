@@ -7,7 +7,7 @@ $execute{
     auto & g = Global::get();
 
   if (!g.mod->setSavedValue("button_defaults5", true)) {
-    cocos2d::CCSize winSize = CCDirector::sharedDirector()->getWinSize();
+    cocos2d::CCSize winSize = CCDirector::get()->getWinSize();
 
     g.mod->setSavedValue("button_off_pos_x", 62.f);
     g.mod->setSavedValue("button_off_pos_y", winSize.height - 35.f);
@@ -30,7 +30,7 @@ class $modify(FLAlertLayer) {
 
     virtual bool ccTouchBegan(cocos2d::CCTouch * touch, cocos2d::CCEvent * event) {
         if (!FLAlertLayer::ccTouchBegan(touch, event)) return false;
-        ButtonEditLayer* layer = typeinfo_cast<ButtonEditLayer*>(this);
+        ButtonEditLayer* layer = as_type<ButtonEditLayer*>(this);
 
         if (!layer) return true;
 
@@ -58,7 +58,7 @@ class $modify(FLAlertLayer) {
 
     virtual void ccTouchMoved(cocos2d::CCTouch * touch, cocos2d::CCEvent * event) {
         FLAlertLayer::ccTouchMoved(touch, event);
-        ButtonEditLayer* layer = typeinfo_cast<ButtonEditLayer*>(this);
+        ButtonEditLayer* layer = as_type<ButtonEditLayer*>(this);
 
         if (!layer) return;
 
@@ -73,7 +73,7 @@ class $modify(FLAlertLayer) {
 
     virtual void ccTouchEnded(cocos2d::CCTouch * touch, cocos2d::CCEvent * event) {
         FLAlertLayer::ccTouchEnded(touch, event);
-        ButtonEditLayer* layer = typeinfo_cast<ButtonEditLayer*>(this);
+        ButtonEditLayer* layer = as_type<ButtonEditLayer*>(this);
 
         if (!layer) return;
 
@@ -171,7 +171,7 @@ void ButtonEditLayer::updateOpacity(CCObject*) {
 bool ButtonEditLayer::setup() {
     mod = Mod::get();
 
-    cocos2d::CCPoint offset = (CCDirector::sharedDirector()->getWinSize() - m_mainLayer->getContentSize()) / 2;
+    cocos2d::CCPoint offset = (CCDirector::get()->getWinSize() - m_mainLayer->getContentSize()) / 2;
     m_mainLayer->setPosition(m_mainLayer->getPosition() - offset);
     m_closeBtn->setPosition(m_closeBtn->getPosition() + offset);
     m_bgSprite->setPosition(m_bgSprite->getPosition() + offset);
@@ -213,21 +213,21 @@ bool ButtonEditLayer::setup() {
     ButtonSprite* spr = ButtonSprite::create("Save");
     spr->setScale(0.6f);
 
-    CCMenuItemSpriteExtra* btn = CCMenuItemSpriteExtra::create(spr, this, menu_selector(ButtonEditLayer::onSave));
+    CCMenuItemSpriteExtra* btn = CCMenuItemSpriteExtra::create(spr, this, selectMenuHandler(ButtonEditLayer::onSave));
     btn->setPosition({ 48, 30 });
     menu->addChild(btn);
 
     spr = ButtonSprite::create("Cancel");
     spr->setScale(0.6f);
 
-    btn = CCMenuItemSpriteExtra::create(spr, this, menu_selector(ButtonEditLayer::onClose));
+    btn = CCMenuItemSpriteExtra::create(spr, this, selectMenuHandler(ButtonEditLayer::onClose));
     btn->setPosition({ -40, 30 });
     menu->addChild(btn);
 
     spr = ButtonSprite::create("Restore");
     spr->setScale(0.55f);
 
-    btn = CCMenuItemSpriteExtra::create(spr, this, menu_selector(ButtonEditLayer::onRestore));
+    btn = CCMenuItemSpriteExtra::create(spr, this, selectMenuHandler(ButtonEditLayer::onRestore));
     btn->setPosition({ 242, -144 });
     menu->addChild(btn);
 
@@ -262,7 +262,7 @@ bool ButtonEditLayer::setup() {
 void ButtonEditLayer::addSliders() {
     opacitySlider = Slider::create(
         this,
-        menu_selector(ButtonEditLayer::updateOpacity),
+        selectMenuHandler(ButtonEditLayer::updateOpacity),
         0.8f
     );
     opacitySlider->setPosition({ 31, 66 });
@@ -273,7 +273,7 @@ void ButtonEditLayer::addSliders() {
 
     scaleSlider = Slider::create(
         this,
-        menu_selector(ButtonEditLayer::updateScale),
+        selectMenuHandler(ButtonEditLayer::updateScale),
         0.8f
     );
     scaleSlider->setPosition({ 31, 89 });
@@ -338,7 +338,7 @@ void ButtonEditLayer::onRestore(CCObject*) {
 
     spriteButtons.clear();
 
-    cocos2d::CCSize winSize = CCDirector::sharedDirector()->getWinSize();
+    cocos2d::CCSize winSize = CCDirector::get()->getWinSize();
     auto& g = Global::get();
 
     g.mod->setSavedValue("button_off_pos_x", 62.f);
